@@ -1,0 +1,31 @@
+name: ctf06-forge-gallery
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw-forge
+      MYSQL_DATABASE: carthage_gallery
+      MYSQL_USER: app
+      MYSQL_PASSWORD: apppw
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - forge-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootpw-forge"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  web:
+    build: .
+    ports:
+      - "8006:80"
+    environment:
+      FLAG: UNIALONE{upload_phtml_rce_f0rg3_55e2}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  forge-db-data:
